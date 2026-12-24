@@ -4,6 +4,12 @@
 
 Автор: **dumpling**
 
+## Скриншоты
+
+![Рабочий стол](screenshots/desktop.webp)
+
+![Терминал, cava и файлы](screenshots/apps.webp)
+
 ## Что внутри
 
 | Папка | Что это |
