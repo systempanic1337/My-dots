@@ -1,0 +1,22 @@
+// fastfetch только для мини-окна на рабочем столе (обычный fastfetch не затрагивает)
+{
+  "logo": { "type": "file", "source": "~/.config/hypr/deskterm/logo.txt",
+            "color": { "1": "38;2;166;107;255", "2": "38;2;213;198;238" },
+            "padding": { "top": 1, "left": 1, "right": 3 } },
+  "display": { "separator": "", "key": { "width": 12 },
+               "color": { "keys": "38;2;180;140;255", "output": "38;2;243;236;255" } },
+  "modules": [
+    { "type": "title", "color": { "user": "38;2;166;107;255", "at": "38;2;171;152;203", "host": "38;2;213;198;238" } },
+    { "type": "custom", "format": "\u001b[38;2;91;68;132m────────────────────────────" },
+    { "type": "os", "key": "󰌽  OS", "format": "Arch Linux" },
+    { "type": "kernel", "key": "\uf013  Kernel", "format": "{release}" },
+    { "type": "wm", "key": "\uf2d2  WM", "format": "{pretty-name} {version}" },
+    { "type": "custom", "key": "\uf120  Shell", "format": "bash" },
+    { "type": "custom", "key": "󰄛  Term", "format": "kitty" },
+    { "type": "packages", "key": "󰏗  Pkgs", "format": "{pacman} (pacman), {flatpak-all} (flatpak)" },
+    { "type": "uptime", "key": "󰔟  Uptime" },
+    { "type": "memory", "key": "󰍛  RAM" },
+    "break",
+    { "type": "colors", "symbol": "circle", "paddingLeft": 0 }
+  ]
+}

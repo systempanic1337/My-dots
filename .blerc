@@ -1,0 +1,34 @@
+# Настройки ble.sh
+bleopt exec_errexit_mark=            # не печатать «[ble: exit N]»: об ошибке говорит красная рамка
+bleopt exec_elapsed_mark=            # не печатать время выполнения
+bleopt prompt_eol_mark=
+
+# --- Подсветка под тему: чёрно-белая, без цветных фонов ---
+# 15/7 — белый и серый из палитры kitty (меняются вместе с темой)
+ble-face auto_complete='fg=244'      # подсказка
+
+# существующие команды — белым жирным
+for __f in command_builtin_dot command_builtin command_alias command_function command_file \
+           command_keyword command_jobs command_directory command_suffix syntax_command syntax_function_name; do
+  ble-face "$__f=fg=15,bold"
+done
+# неизвестная команда, ошибка — серым (существующая — белая жирная)
+for __f in syntax_error command_suffix_new argument_error; do ble-face "$__f=fg=7"; done
+# строки, параметры, переменные — серым
+for __f in syntax_quoted syntax_quotation syntax_escape syntax_expr syntax_varname syntax_param_expansion \
+           syntax_history_expansion syntax_glob syntax_brace syntax_tilde syntax_document syntax_document_begin \
+           argument_option varname_empty varname_number varname_expr varname_array varname_hash \
+           varname_readonly varname_transform varname_export varname_new; do
+  ble-face "$__f=fg=7"
+done
+# файлы и папки — белым с подчёркиванием
+for __f in filename_directory filename_directory_sticky filename_link filename_orphan filename_setuid \
+           filename_setgid filename_executable filename_socket filename_pipe filename_character \
+           filename_block filename_warning filename_url; do
+  ble-face "$__f=fg=15,underline"
+done
+# выделение и меню — серый фон
+for __f in region region_target region_match region_insert menu_filter_input cmdinfo_cd_cdpath; do
+  ble-face "$__f=fg=15,bg=240"
+done
+unset __f

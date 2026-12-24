@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""archfetch — fastfetch с крутящимся 3D-логотипом Arch из символов.
+
+Слева логотип крутится, пока вы не нажмёте любую клавишу (или Ctrl+C) — тогда он
+плавно останавливается лицом к вам и возвращается строка ввода.
+Справа — вывод fastfetch (конфиг ~/.config/fastfetch/archfetch.jsonc, без логотипа).
+Если терминал узкий или вывод не в терминал — просто запускается обычный fastfetch.
+
+Параметры: --turns N   сделать N оборотов и остановиться самому (вместо «до клавиши»),
+           --seconds S длительность этих N оборотов (по умолчанию 2.5),
+           --no-spin   сразу показать без анимации.
+"""
+import math
+import os
+import re
+import select
+import shutil
+import subprocess
+import sys
+import termios
+import tty
+import time
+
+FASTFETCH = "/usr/bin/fastfetch"
+# свой конфиг: обычный config.jsonc перезаписывает matugen панели serpantinum
+CONFIG = os.path.expanduser("~/.config/fastfetch/archfetch.jsonc")
+FF = [FASTFETCH, "-c", CONFIG] if os.path.exists(CONFIG) else [FASTFETCH]
+
+# Силуэт — встроенный логотип Arch из fastfetch (любой непробельный символ = закрашено)
+LOGO = r"""
+                   -`
+                  .o+`
+                 `ooo/
+                `+oooo:
+               `+oooooo:
+               -+oooooo+:
+             `/:-:++oooo+:
+            `/++++/+++++++:
+           `/++++++++++++++:
+          `/+++ooooooooooooo/`
+         ./ooosssso++osssssso+`
+        .oossssso-````/ossssss+`
+       -osssssso.      :ssssssso.
+      :osssssss/        osssso+++.
+     /ossssssss/        +ssssooo/-
+   `/ossssso+/:-        -:/+osssso+-
+  `+sso+:-`                 `.-/+oso:
+ `++:.                           `-/+/
+ .`                                 `/
+""".strip("\n").split("\n")
+
+RAMP = " .,-:;=+*#%@"
+LOGO_RGB = (255, 255, 255)  # цвет логотипа (оттенки серого получаются из освещения)
+CANVAS_W = 44          # ширина области логотипа (символов)
+CANVAS_H = len(LOGO)   # высота
+GAP = 4                # отступ между логотипом и информацией
+DEPTH = 2.5            # половина толщины логотипа
+LIGHT = (-0.45, 0.55, -0.70)  # свет: слева-сверху, со стороны зрителя
+
+
+def norm(v):
+    l = math.sqrt(sum(c * c for c in v)) or 1.0
+    return tuple(c / l for c in v)
+
+
+def build_points():
+    """Точки поверхности: передняя/задняя грани и боковые стенки, с нормалями."""
+    rows = len(LOGO)
+    cols = max(len(l) for l in LOGO)
+    grid = [[(c < len(LOGO[r]) and LOGO[r][c] != " ") for c in range(cols)] for r in range(rows)]
+    cx, cy = (cols - 1) / 2.0, (rows - 1) / 2.0
+    pts = []
+
+    def filled(r, c):
+        return 0 <= r < rows and 0 <= c < cols and grid[r][c]
+
+    zs = [-DEPTH + i * 0.5 for i in range(int(2 * DEPTH / 0.5) + 1)]
+    for r in range(rows):
+        for c in range(cols):
+            if not grid[r][c]:
+                continue
+            x, y = c - cx, (cy - r) * 2.0   # символ примерно вдвое выше своей ширины
+            # подсэмплинг по x, чтобы при повороте не было дыр
+            for sx in (-0.25, 0.25):
+                pts.append((x + sx, y, -DEPTH, (0.0, 0.0, -1.0)))
+                pts.append((x + sx, y, DEPTH, (0.0, 0.0, 1.0)))
+            for dr, dc in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                if not filled(r + dr, c + dc):
+                    n = norm((dc, -dr, 0.0))
+                    ex, ey = x + dc * 0.5, y - dr * 1.0
+                    for z in zs:
+                        pts.append((ex, ey, z, n))
+    return pts
+
+
+POINTS = build_points()
+Y_MAX = max(abs(p[1]) for p in POINTS)
+LIGHT_N = norm(LIGHT)
+TILT = 0.18  # небольшой наклон к зрителю — так объём заметнее
+
+
+def render(angle):
+    """Кадр логотипа при повороте на angle (радианы) вокруг вертикальной оси."""
+    ca, sa = math.cos(angle), math.sin(angle)
+    ct, st = math.cos(TILT), math.sin(TILT)
+    zbuf = [[1e9] * CANVAS_W for _ in range(CANVAS_H)]
+    lum = [[-1.0] * CANVAS_W for _ in range(CANVAS_H)]
+    dist = 70.0
+    for x, y, z, (nx, ny, nz) in POINTS:
+        # поворот вокруг Y
+        x1, z1 = x * ca + z * sa, -x * sa + z * ca
+        nx1, nz1 = nx * ca + nz * sa, -nx * sa + nz * ca
+        # наклон вокруг X
+        y2, z2 = y * ct - z1 * st, y * st + z1 * ct
+        ny2, nz2 = ny * ct - nz1 * st, ny * st + nz1 * ct
+        p = dist / (dist + z2)
+        col = int(round(CANVAS_W / 2 + x1 * p))
+        row = int(round(CANVAS_H / 2 - y2 * p / 2.0))
+        if 0 <= row < CANVAS_H and 0 <= col < CANVAS_W and z2 < zbuf[row][col]:
+            zbuf[row][col] = z2
+            l = nx1 * LIGHT_N[0] + ny2 * LIGHT_N[1] + nz2 * LIGHT_N[2]
+            # мягкий градиент: верх логотипа светлее низа
+            l *= 0.72 + 0.28 * (y / Y_MAX + 1) / 2
+            lum[row][col] = max(0.0, l)
+    lines = []
+    for row in range(CANVAS_H):
+        out, last = [], None
+        for col in range(CANVAS_W):
+            l = lum[row][col]
+            if l < 0:
+                out.append(" ")
+                continue
+            l = 0.18 + 0.82 * l
+            ch = RAMP[min(len(RAMP) - 1, max(1, int(l * (len(RAMP) - 1))))]
+            k = 0.25 + 0.75 * l
+            w = max(0.0, l - 0.8) * 2.5   # блик ближе к белому
+            rgb = tuple(int(min(255, c * k * (1 - w) + 255 * w)) for c in LOGO_RGB)
+            if rgb != last:
+                out.append("\x1b[38;2;%d;%d;%dm" % rgb)
+                last = rgb
+            out.append(ch)
+        out.append("\x1b[0m")
+        lines.append("".join(out))
+    return lines
+
+
+def fastfetch_info():
+    res = subprocess.run(FF + ["--logo", "none", "--pipe", "false"],
+                         capture_output=True, text=True)
+    return res.stdout.rstrip("\n").split("\n")
+
+
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def fit(line, width):
+    """Обрезать строку с цветами до width видимых символов (с «…»), чтобы не было переноса."""
+    if width <= 0 or len(ANSI.sub("", line)) <= width:
+        return line
+    out, seen, pos = [], 0, 0
+    for m in ANSI.finditer(line):
+        text = line[pos:m.start()]
+        if seen + len(text) >= width:
+            out.append(text[: width - 1 - seen] + "…")
+            return "".join(out) + "\x1b[0m"
+        out.append(text + m.group(0))
+        seen += len(text)
+        pos = m.end()
+    text = line[pos:]
+    out.append(text[: width - 1 - seen] + "…")
+    return "".join(out) + "\x1b[0m"
+
+
+def main():
+    args = sys.argv[1:]
+    turns, seconds, spin = None, 2.5, True
+    i = 0
+    while i < len(args):
+        if args[i] == "--turns" and i + 1 < len(args):
+            turns = float(args[i + 1]); i += 2
+        elif args[i] == "--seconds" and i + 1 < len(args):
+            seconds = float(args[i + 1]); i += 2
+        elif args[i] == "--no-spin":
+            spin = False; i += 1
+        else:
+            # незнакомые параметры — значит, это вызов обычного fastfetch
+            os.execv(FASTFETCH, FF + args)
+
+    cols = shutil.get_terminal_size((0, 0)).columns
+    if not sys.stdout.isatty():
+        os.execv(FASTFETCH, FF)
+    if cols < CANVAS_W + 2:
+        # совсем узкое окно — только информация, без логотипа
+        os.execv(FASTFETCH, FF + ["--logo", "none"])
+
+    info = fastfetch_info()
+    blank = " " * CANVAS_W
+    side_by_side = cols >= CANVAS_W + GAP + 48
+    # строки, которые не влезают в окно, обрезаются — иначе перенос ломает картинку
+    room = cols - (2 + CANVAS_W + GAP) - 1 if side_by_side else cols - 1
+    info = [fit(l, room) for l in info]
+
+    if side_by_side:
+        # логотип слева, информация справа
+        height = max(CANVAS_H + 1, len(info))
+        info += [""] * (height - len(info))
+
+        def frame(angle):
+            logo = [blank] + render(angle)   # 1 строка отступа сверху
+            logo += [blank] * (height - len(logo))
+            return "\n".join("  " + l + " " * GAP + r + "\x1b[K" for l, r in zip(logo, info))
+    else:
+        # узкое окно: логотип сверху, информация под ним
+        height = CANVAS_H + 1 + len(info)
+
+        def frame(angle):
+            logo = [l + "\x1b[K" for l in render(angle)]
+            return "\n".join([""] + logo + [r + "\x1b[K" for r in info])
+
+    up = "\x1b[%dA\r" % height
+    out = sys.stdout
+    fps = 40
+    speed = 2 * math.pi / 3.0      # постоянное вращение: один оборот за 3 секунды
+
+    def show(angle):
+        out.write(up + frame(angle) + "\n")
+        out.flush()
+
+    def stop_from(angle):
+        """Плавно докрутить до ближайшего «лицом вперёд» (кратного 2π) и остановиться."""
+        target = 2 * math.pi * math.ceil(angle / (2 * math.pi) + 0.15)
+        dist, dur = target - angle, 0.9
+        start = time.monotonic()
+        while (t := (time.monotonic() - start) / dur) < 1:
+            # начинаем с текущей скорости и плавно тормозим
+            show(angle + dist * (1 - (1 - t) ** 2))
+            time.sleep(1 / fps)
+        show(0.0)
+
+    stdin_fd = sys.stdin.fileno() if sys.stdin.isatty() else None
+    old_tty = termios.tcgetattr(stdin_fd) if stdin_fd is not None else None
+    out.write("\x1b[?25l")  # спрятать курсор
+    angle = 0.0
+    try:
+        out.write(frame(0.0) + "\n")
+        if not spin:
+            return
+        if turns is not None:
+            total = 2 * math.pi * round(turns)   # целое число оборотов — финиш лицом к зрителю
+            start = time.monotonic()
+            while (t := (time.monotonic() - start) / seconds) < 1:
+                angle = total * (1 - (1 - t) ** 3)
+                show(angle)
+                time.sleep(1 / fps)
+            show(0.0)
+            return
+        if stdin_fd is None:              # нет клавиатуры — как раньше, 2 оборота
+            os.execv(sys.argv[0], [sys.argv[0], "--turns", "2"])
+        tty.setcbreak(stdin_fd)           # читать клавиши сразу, без Enter и без эха
+        start = time.monotonic()
+        while True:
+            angle = speed * (time.monotonic() - start)
+            show(angle)
+            ready, _, _ = select.select([stdin_fd], [], [], 1 / fps)
+            if ready:
+                os.read(stdin_fd, 64)     # проглотить нажатую клавишу
+                break
+        stop_from(angle)
+    except KeyboardInterrupt:
+        stop_from(angle)
+    finally:
+        if old_tty is not None:
+            termios.tcsetattr(stdin_fd, termios.TCSADRAIN, old_tty)
+        out.write("\x1b[0m\x1b[?25h")
+        out.flush()
+
+
+if __name__ == "__main__":
+    main()

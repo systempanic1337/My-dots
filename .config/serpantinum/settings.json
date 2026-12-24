@@ -1,0 +1,78 @@
+{
+  "theme": {
+    "colors": {
+      "base": "#0d0816",
+      "mantle": "#090510",
+      "crust": "#05030a",
+      "text": "#f3ecff",
+      "subtext1": "#d5c6ee",
+      "subtext0": "#ab98cb",
+      "surface0": "#1b122a",
+      "surface1": "#281b3e",
+      "surface2": "#382656",
+      "overlay0": "#5b4484",
+      "overlay1": "#7659a6",
+      "overlay2": "#9474c6",
+      "blue": "#a87bff",
+      "sapphire": "#c3a2ff",
+      "mauve": "#a66bff",
+      "pink": "#d29bff",
+      "peach": "#c9a6ff",
+      "green": "#b48cff",
+      "red": "#ff6b9d",
+      "yellow": "#d9c2ff",
+      "maroon": "#c86bb8",
+      "teal": "#9d8cff"
+    },
+    "activePreset": "Black Purple",
+    "matugen": false,
+    "borderRadius": 14,
+    "elementOpacity": 55,
+    "blurBackground": true,
+    "blurStyle": "blur",
+    "fontFamily": "Inter"
+  },
+  "bar": {
+    "position": "top",
+    "width": 50,
+    "height": 40,
+    "opacity": 46,
+    "style": "solid",
+    "time": {
+      "format": "HH:mm:ss"
+    },
+    "autohide": false,
+    "autohideTimeout": 10000,
+    "modules": {
+      "left": [
+        "workspaces",
+        "media"
+      ],
+      "center": [
+        [
+          "timedate",
+          "info",
+          "weather"
+        ]
+      ],
+      "right": [
+        [
+          "tray",
+          "kb",
+          "wifi",
+          "bt",
+          "vol",
+          "bat"
+        ]
+      ]
+    },
+    "menuStyle": "icon",
+    "wifiStyle": "button",
+    "distinctPills": false,
+    "centerByEdges": true,
+    "groupColors": {
+      "g_timedate": "#a66bff",
+      "g_tray": "#d29bff"
+    }
+  }
+}

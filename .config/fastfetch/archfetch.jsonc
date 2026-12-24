@@ -1,0 +1,48 @@
+// Конфиг для archfetch (~/.local/bin/archfetch): информация в рамках, белый монохром.
+// Отдельный файл, потому что config.jsonc рядом перезаписывает matugen панели serpantinum
+// при смене темы/обоев. Этот файл он не трогает.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": {
+    "type": "builtin",
+    "source": "arch",
+    "color": { "1": "#ffffff", "2": "#ffffff" },
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "#ffffff",
+      "title": "#ffffff",
+      "separator": "#5a5a5a",
+      "output": "#e0e0e0"
+    }
+  },
+  "modules": [
+    "break",
+    {
+      "type": "title",
+      "format": "{#1}{user-name-colored}{#}{#90}@{#}{#1}{host-name-colored}"
+    },
+    { "type": "custom", "format": "{#90}╭─ {#97}system{#90} ─────────────────────────" },
+    { "type": "os",       "key": "│ 󰣇  os       ", "format": "{pretty-name} {arch}" },
+    { "type": "kernel",   "key": "│ 󰌽  kernel   " },
+    { "type": "packages", "key": "│ 󰏖  packages " },
+    { "type": "uptime",   "key": "│ 󰅐  uptime   " },
+    { "type": "command",  "key": "│   shell    ", "text": "bash -c 'echo bash ${BASH_VERSION%%(*}'" },
+    { "type": "custom", "format": "{#90}├─ {#97}hardware{#90} ───────────────────────" },
+    { "type": "cpu",      "key": "│ 󰻠  cpu      ", "format": "{name}" },
+    { "type": "gpu",      "key": "│ 󰍛  gpu      ", "format": "{name}", "hideType": "integrated" },
+    { "type": "memory",   "key": "│ 󰘚  memory   " },
+    { "type": "disk",     "key": "│ 󰋊  disk     ", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})" },
+    { "type": "display",  "key": "│ 󰍹  display  ", "format": "{width}x{height} @ {refresh-rate}Hz" },
+    { "type": "custom", "format": "{#90}├─ {#97}desktop{#90} ────────────────────────" },
+    { "type": "wm",       "key": "│ 󱂬  wm       " },
+    { "type": "terminal", "key": "│   terminal " },
+    { "type": "font",     "key": "│ 󰛖  font     ", "format": "{1}" },
+    { "type": "cursor",   "key": "│ 󰇀  cursor   " },
+    { "type": "custom", "format": "{#90}╰─────────────────────────────────────" },
+    "break",
+    { "type": "colors", "symbol": "circle", "paddingLeft": 2 }
+  ]
+}

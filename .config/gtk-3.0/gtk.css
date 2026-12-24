@@ -1,0 +1,95 @@
+@define-color accent_color #a87bff;
+@define-color accent_bg_color #a87bff;
+@define-color accent_fg_color #05030a;
+
+@define-color destructive_color #ff6b9d;
+@define-color destructive_bg_color #ff6b9d;
+@define-color destructive_fg_color #05030a;
+
+@define-color error_color #ff6b9d;
+@define-color error_bg_color #ff6b9d;
+@define-color error_fg_color #05030a;
+
+@define-color success_color #b48cff;
+@define-color success_bg_color #b48cff;
+@define-color success_fg_color #05030a;
+
+@define-color warning_color #c9a6ff;
+@define-color warning_bg_color #c9a6ff;
+@define-color warning_fg_color #05030a;
+
+@define-color window_bg_color #05030a;
+@define-color window_fg_color #f3ecff;
+
+@define-color view_bg_color #090510;
+@define-color view_fg_color #f3ecff;
+
+@define-color headerbar_bg_color #1b122a;
+@define-color headerbar_fg_color #f3ecff;
+@define-color headerbar_border_color #382656;
+@define-color headerbar_backdrop_color #05030a;
+@define-color headerbar_shade_color #000000;
+@define-color headerbar_darker_shade_color #000000;
+
+@define-color sidebar_bg_color #090510;
+@define-color sidebar_fg_color #f3ecff;
+@define-color sidebar_backdrop_color #05030a;
+@define-color sidebar_border_color #382656;
+@define-color sidebar_shade_color #000000;
+
+@define-color secondary_sidebar_bg_color #1b122a;
+@define-color secondary_sidebar_fg_color #f3ecff;
+@define-color secondary_sidebar_backdrop_color #090510;
+@define-color secondary_sidebar_border_color #382656;
+@define-color secondary_sidebar_shade_color #000000;
+
+@define-color card_bg_color #281b3e;
+@define-color card_fg_color #f3ecff;
+@define-color card_shade_color #000000;
+
+@define-color dialog_bg_color #281b3e;
+@define-color dialog_fg_color #f3ecff;
+
+@define-color popover_bg_color #281b3e;
+@define-color popover_fg_color #f3ecff;
+@define-color popover_shade_color #000000;
+
+@define-color thumbnail_bg_color #281b3e;
+@define-color thumbnail_fg_color #f3ecff;
+
+@define-color shade_color alpha(#000000, 0.25);
+@define-color scrollbar_outline_color #382656;
+
+@define-color theme_bg_color #05030a;
+@define-color theme_fg_color #f3ecff;
+@define-color theme_base_color #090510;
+@define-color theme_text_color #f3ecff;
+@define-color theme_selected_bg_color #a87bff;
+@define-color theme_selected_fg_color #05030a;
+@define-color theme_unfocused_bg_color #05030a;
+@define-color theme_unfocused_fg_color #f3ecff;
+@define-color theme_unfocused_base_color #090510;
+@define-color theme_unfocused_text_color #f3ecff;
+@define-color theme_unfocused_selected_bg_color #a87bff;
+@define-color theme_unfocused_selected_fg_color #05030a;
+@define-color insensitive_bg_color #1b122a;
+@define-color insensitive_fg_color #d5c6ee;
+@define-color insensitive_base_color #090510;
+@define-color borders #382656;
+@define-color unfocused_borders #382656;
+/* Фон прозрачный как у kitty (0.46), текст остаётся ярким; размытие даёт Hyprland.
+   Плотность всех окон — число в window_bg_color. */
+@define-color window_bg_color rgba(13, 8, 22, 0.46);
+@define-color window_fg_color #f3ecff;
+@define-color view_bg_color rgba(13, 8, 22, 0.08);
+@define-color headerbar_bg_color rgba(13, 8, 22, 0.08);
+@define-color headerbar_backdrop_color rgba(13, 8, 22, 0.08);
+@define-color sidebar_bg_color rgba(9, 5, 16, 0.25);
+@define-color sidebar_backdrop_color rgba(9, 5, 16, 0.25);
+@define-color secondary_sidebar_bg_color rgba(9, 5, 16, 0.18);
+@define-color secondary_sidebar_backdrop_color rgba(9, 5, 16, 0.18);
+@define-color card_bg_color rgba(166, 107, 255, 0.10);
+/* всплывающее поверх окна — плотное, иначе текст накладывается */
+@define-color dialog_bg_color rgba(15, 10, 26, 0.96);
+@define-color popover_bg_color rgba(21, 14, 34, 0.96);
+@define-color thumbnail_bg_color #150e22;
