@@ -21,10 +21,16 @@ PROMPT_COMMAND=__arrow_prompt
 
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
-# fastfetch с крутящимся логотипом Arch (~/.local/bin/archfetch); обычный: command fastfetch
-alias fastfetch='$HOME/.local/bin/archfetch'
+# маленький fastfetch (как мини-окно на рабочем столе); большой крутящийся: archfetch
+alias fastfetch='command fastfetch -c "$HOME/.config/hypr/deskterm/info.jsonc"'
 export PATH="$HOME/.local/bin:$PATH"
 
+
+# показать маленький fastfetch при открытии kitty (не во вложенных bash и не в узком окне)
+if [[ $(</proc/$PPID/comm) == kitty ]] 2>/dev/null; then
+    shopt -s checkwinsize; (:)
+    (( ${COLUMNS:-80} >= 58 )) && command fastfetch -c "$HOME/.config/hypr/deskterm/info.jsonc"
+fi
 
 # ble.sh включается в самом конце (эта строка должна оставаться последней)
 [[ ! ${BLE_VERSION-} ]] || ble-attach

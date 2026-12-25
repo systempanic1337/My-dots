@@ -1,0 +1,40 @@
+/* Новая вкладка и настройки Firefox в тех же цветах. Обычные сайты не меняются. */
+@-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url-prefix("about:preferences"), url-prefix("about:addons"), url-prefix("about:privatebrowsing") {
+  :root {
+    --newtab-background-color: #0d0816 !important;
+    --newtab-background-color-secondary: #1b122a !important;
+    --newtab-text-primary-color: #ffffff !important;
+    --newtab-primary-action-background: #7a3fe0 !important;
+    --in-content-page-background: #0d0816 !important;
+    --in-content-box-background: #1b122a !important;
+    --background-color-canvas: #0d0816 !important;
+    --background-color-box: #1b122a !important;
+    --color-accent-primary: #a66bff !important;
+    --in-content-primary-button-background: #7a3fe0 !important;
+  }
+  html, body { background-color: #0d0816 !important; }
+}
+
+/* Обои рабочего стола на новой вкладке (файл wallpaper.jpg рядом) */
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  html { background: #0d0816 url("wallpaper.jpg") center / cover no-repeat fixed !important; }
+  body { background: transparent !important; }
+  :root { --newtab-background-color-secondary: rgba(21, 14, 34, 0.82) !important; }
+}
+
+/* Весь текст на страницах самого Firefox чисто белый */
+@-moz-document url("about:newtab"), url("about:home"), url-prefix("about:preferences"), url-prefix("about:addons"), url-prefix("about:privatebrowsing") {
+  :root {
+    --newtab-text-secondary-color: #ffffff !important; --newtab-text-secondary-text: #ffffff !important;
+    --newtab-contextual-text-primary-color: #ffffff !important; --newtab-contextual-text-secondary-color: #ffffff !important;
+    --newtab-primary-element-text-color: #ffffff !important;
+    --text-color: #ffffff !important; --text-color-deemphasized: #ffffff !important;
+    --in-content-page-color: #ffffff !important; --in-content-text-color: #ffffff !important; --in-content-deemphasized-text: #ffffff !important;
+    --button-text-color: #ffffff !important; --button-text-color-primary: #ffffff !important;
+    --in-content-primary-button-text-color: #ffffff !important;
+    --link-color: #ffffff !important; --link-color-hover: #ffffff !important; --link-color-visited: #ffffff !important;
+  }
+  ::placeholder { color: #ffffff !important; opacity: 1 !important; }
+  .fake-textbox { color: #ffffff !important; opacity: 1 !important; }
+  a, a:visited, a:hover { color: #ffffff !important; }
+}

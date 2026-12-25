@@ -1,0 +1,76 @@
+/* Firefox под систему: фон как у kitty (0.46), размытие даёт Hyprland. Сами сайты непрозрачные. */
+:root {
+  --rice-bg: rgba(13, 8, 22, 0.46);
+  --rice-solid: rgba(21, 14, 34, 0.97);
+  --rice-text: #ffffff;
+  --rice-dim: #ffffff;
+  --rice-accent: #a66bff;
+  --rice-soft: rgba(166, 107, 255, 0.16);
+  --rice-hover: rgba(166, 107, 255, 0.24);
+
+  --toolbox-bgcolor: transparent !important;
+  --toolbox-bgcolor-inactive: transparent !important;
+  --toolbox-textcolor: var(--rice-text) !important;
+  --toolbox-textcolor-inactive: var(--rice-dim) !important;
+  --toolbar-bgcolor: transparent !important;
+  --toolbar-color: var(--rice-text) !important;
+  --toolbar-field-background-color: var(--rice-soft) !important;
+  --toolbar-field-color: var(--rice-text) !important;
+  --toolbar-field-focus-background-color: var(--rice-solid) !important;
+  --toolbar-field-focus-color: var(--rice-text) !important;
+  --toolbar-field-focus-border-color: var(--rice-accent) !important;
+  --toolbarbutton-icon-fill: #ffffff !important;
+  --toolbarbutton-icon-fill-attention: var(--rice-accent) !important;
+  --toolbarbutton-hover-background: var(--rice-soft) !important;
+  --toolbarbutton-active-background: var(--rice-hover) !important;
+  --tab-selected-bgcolor: var(--rice-hover) !important;
+  --tab-selected-textcolor: var(--rice-text) !important;
+  --tab-hover-background-color: var(--rice-soft) !important;
+  --tab-loading-fill: var(--rice-accent) !important;
+  --lwt-text-color: var(--rice-text) !important;
+  --lwt-accent-color: transparent !important;
+  --lwt-accent-color-inactive: transparent !important;
+  --lwt-tab-line-color: transparent !important;
+  --sidebar-background-color: transparent !important;
+  --sidebar-text-color: var(--rice-text) !important;
+  --arrowpanel-background: var(--rice-solid) !important;
+  --arrowpanel-color: var(--rice-text) !important;
+  --arrowpanel-border-color: rgba(166, 107, 255, 0.45) !important;
+  --urlbarView-highlight-background: var(--rice-hover) !important;
+  --urlbarView-highlight-color: var(--rice-text) !important;
+  --focus-outline-color: var(--rice-accent) !important;
+  --color-accent-primary: var(--rice-accent) !important;
+  --chrome-content-separator-color: rgba(166, 107, 255, 0.25) !important;
+  --tabpanel-background-color: #0d0816 !important;
+}
+
+/* один общий полупрозрачный слой на всё окно, остальное прозрачно */
+#main-window { background: var(--rice-bg) !important; appearance: none !important; }
+body, #browser, #navigator-toolbox, #navigator-toolbox-background, #TabsToolbar, #titlebar, #nav-bar, #PersonalToolbar,
+#toolbar-menubar, #sidebar-box, #sidebar-main, #sidebar, #sidebar-header {
+  background: transparent !important; box-shadow: none !important; appearance: none !important;
+}
+#navigator-toolbox { border-bottom-color: rgba(166, 107, 255, 0.25) !important; }
+.tab-background[selected], .tab-background[multiselected] {
+  background: var(--rice-hover) !important; box-shadow: none !important; outline-color: rgba(166, 107, 255, 0.55) !important;
+}
+#urlbar[open] .urlbar-background, #urlbar[breakout-extend] .urlbar-background { background: var(--rice-solid) !important; }
+#urlbar-input::selection { background: #7a3fe0 !important; color: #ffffff !important; }
+menupopup, panel {
+  --panel-background: var(--rice-solid) !important; --panel-background-color: var(--rice-solid) !important;
+  --panel-color: var(--rice-text) !important; --panel-text-color: var(--rice-text) !important;
+  --panel-border-color: rgba(166, 107, 255, 0.45) !important;
+}
+
+/* Весь текст чисто белый, без приглушения */
+:root {
+  --text-color: #ffffff !important; --text-color-deemphasized: #ffffff !important;
+  --panel-description-color: #ffffff !important; --urlbarView-secondary-text-color: #ffffff !important;
+}
+.tab-label, .tab-text, .tab-content, #urlbar-input, .urlbar-input, .urlbarView-title, .urlbarView-url, .urlbarView-action,
+#PersonalToolbar toolbarbutton, #PersonalToolbar label, #PersonalToolbar description,
+.subviewbutton, menuitem, menu, .toolbarbutton-text { color: #ffffff !important; }
+#navigator-toolbox:-moz-window-inactive, #TabsToolbar:-moz-window-inactive, #nav-bar:-moz-window-inactive,
+.tab-content, .tab-label-container { opacity: 1 !important; }
+#urlbar-input::placeholder, .urlbar-input::placeholder { color: #ffffff !important; opacity: 1 !important; }
+.text-link, #personal-toolbar-empty-description a, #personal-toolbar-empty-description .text-link { color: #ffffff !important; }

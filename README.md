@@ -21,6 +21,7 @@
 | `.config/gtk-3.0`, `.config/gtk-4.0` | Прозрачные системные приложения с размытием |
 | `.config/cava`, `.config/fastfetch` | Эквалайзер и сводка о системе |
 | `.config/serpantinum` | Цвета и раскладка панели |
+| `firefox` | Тема Firefox: прозрачные панели, белый текст, обои на новой вкладке |
 | `.local/share/icons` | Скрипты, которые собирают фиолетовые папки из Adwaita |
 | `.local/bin/archfetch` | fastfetch с крутящимся логотипом Arch |
 
@@ -34,6 +35,12 @@ Hyprland 0.57+, kitty, quickshell, cava, fastfetch, jq, grim, slurp, satty, wl-c
 Сначала сохраните свои конфиги, потом скопируйте нужные папки в домашнюю.
 Мониторы в `.config/hypr/config/monitors.lua` и `.config/hypr/deskterm/start.sh` указаны мои, поменяйте на свои.
 Фиолетовые папки: `~/.local/share/icons/build-adwaita-purple.sh`.
+
+### Firefox
+
+1. Откройте `about:support` и найдите папку профиля.
+2. Закройте Firefox и скопируйте в неё `firefox/chrome` и `firefox/user.js`.
+3. Положите свои обои в `chrome/wallpaper.jpg`. Самой картинки в репозитории нет, без неё фон будет просто тёмным.
 
 ## Основные бинды
 
